@@ -133,8 +133,11 @@ export function userMemoFromTelosPayout(memo: string): string {
 }
 
 /**
- * Decide whether an incoming Antelope transfer is a valid Alcor Bridge credit.
+ * Lower-level credit check.
  * Memo is a routing tag, never authorization.
+ * `expectedMemo === null` accepts any memo from bridge.alcor.
+ * That is a catch-all. A dapp that splits deposits between users must not use it.
+ * Use decideUserCredit instead.
  */
 export function decideBridgeCredit(
   chain: PayoutChain,
@@ -182,6 +185,22 @@ export function decideBridgeCredit(
     userMemo,
     canonical: tx.contract === WRAP_CONTRACT,
   };
+}
+
+/**
+ * Credit one user. Refuses a missing expected memo so a catch-all cannot
+ * be selected by accident. Still does not treat the memo as authorization:
+ * `from` must be bridge.alcor.
+ */
+export function decideUserCredit(
+  chain: PayoutChain,
+  expectedMemo: string,
+  tx: CreditSignal,
+): CreditDecision {
+  if (typeof expectedMemo !== "string" || expectedMemo.length === 0) {
+    return { ok: false, reason: "user credit requires an expected memo" };
+  }
+  return decideBridgeCredit(chain, expectedMemo, tx);
 }
 
 /** Teaching: Telos is the hub. Two non-Telos legs still hop via Telos. */
