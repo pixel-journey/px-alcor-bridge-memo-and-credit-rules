@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   assertDepositMemo,
   decideBridgeCredit,
+  decideUserCredit,
   depositCoversFactoryFee,
   factoryRemainderAfterFee,
   feeWithinCap,
@@ -92,6 +93,26 @@ describe("decideBridgeCredit", () => {
       decideBridgeCredit("wax", "user-42", { ...base, memo: "other" }).ok,
       false,
     );
+  });
+
+  it("does not strip a bar on WAX", () => {
+    const d = decideBridgeCredit("wax", "user-42", {
+      ...base,
+      memo: "user-42|bsc:0xdep",
+    });
+    assert.equal(d.ok, false);
+  });
+
+  it("null expected memo is a catch-all and decideUserCredit refuses it", () => {
+    const anyMemo = decideBridgeCredit("wax", null, { ...base, memo: "other" });
+    assert.equal(anyMemo.ok, true);
+    const refused = decideUserCredit("wax", "", base);
+    assert.equal(refused.ok, false);
+    if (!refused.ok) {
+      assert.match(refused.reason, /expected memo/);
+    }
+    const credited = decideUserCredit("wax", "user-42", base);
+    assert.equal(credited.ok, true);
   });
 });
 
