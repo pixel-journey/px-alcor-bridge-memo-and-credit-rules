@@ -1,9 +1,10 @@
-import { describe, expect, it } from "vitest";
+import { describe, it } from "node:test";
+import assert from "node:assert/strict";
 import {
   buildBridgeDepositTransfer,
   depositMemoOk,
   payoutPrefix,
-} from "./depositTransfer";
+} from "./depositTransfer.ts";
 
 describe("depositTransfer", () => {
   it("builds a WAX deposit and refuses a Telos payout string", () => {
@@ -14,11 +15,11 @@ describe("depositTransfer", () => {
       quantity: "1.00000000 WAX",
       memo: "abc.user_1",
     });
-    expect(ok.ok).toBe(true);
+    assert.equal(ok.ok, true);
     if (ok.ok) {
-      expect(ok.executed).toBe(false);
-      expect(ok.actions[0].data.memo).toBe("abc.user_1");
-      expect(ok.actions[0].data.to).toBe("bridge.alcor");
+      assert.equal(ok.executed, false);
+      assert.equal(ok.actions[0].data.memo, "abc.user_1");
+      assert.equal(ok.actions[0].data.to, "bridge.alcor");
     }
 
     const piped = buildBridgeDepositTransfer({
@@ -28,10 +29,10 @@ describe("depositTransfer", () => {
       quantity: "1.00000000 WAX",
       memo: "user|extra",
     });
-    expect(piped.ok).toBe(false);
+    assert.equal(piped.ok, false);
 
-    expect(payoutPrefix("user|extra")).toBe("user");
-    expect(depositMemoOk("user|extra")).toBe(false);
-    expect(depositMemoOk("ok_1")).toBe(true);
+    assert.equal(payoutPrefix("user|extra"), "user");
+    assert.equal(depositMemoOk("user|extra"), false);
+    assert.equal(depositMemoOk("ok_1"), true);
   });
 });
