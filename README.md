@@ -3,6 +3,7 @@
 Educational pure TypeScript for **Alcor Bridge** integration patterns:
 
 - deposit-address **memo** shape (1–64 of `A-Za-z0-9._-:`)
+- unsigned deposit **transfer** the wallet signs — [DEPOSIT-TRANSFER.md](DEPOSIT-TRANSFER.md). A `|` payout string is refused.
 - **credit** only on a transfer from `bridge.alcor` with the expected memo
 - **Telos** payout memo: read only up to the first `|`
 - **WAX, XPR, and Vaulta do not strip `|`**. The same string that matches on Telos fails on WAX.
